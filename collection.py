@@ -45,9 +45,10 @@ def collection():
 
             cartes = bd.get_cartes_collection(
                 conn,
-                id_collectionneur=session["id"]
+                id_collectionneur=session["id"],
+                limit=100
             )
-
+      
     return render_template(
         "collection/collection.jinja",
         cartes=cartes
@@ -482,4 +483,5 @@ def refuser_offre(id_offre):
 
     flash("Offre refusee.", "success")
     return redirect(url_for("collection.liste_offres"), code=303)
+
 
