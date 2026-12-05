@@ -98,12 +98,26 @@ txtRecherche.addEventListener("focus", () => {
 
 txtRecherche.addEventListener("focus", afficherDernieresRecherches);
 
-setInterval(actualiserCollection, 5000);
+document.querySelectorAll(".btn-supprimer").forEach((bouton) => {
+  bouton.addEventListener("click", supprimerCarte);
+});
 
-async function actualiserCollection() {
-  const reponse = await fetch("/api/cartes?collection=1");
+async function supprimerCarte(e) {
+  if (!confirm("Supprimer cette carte ?")) {
+    return;
+  }
 
-  const donnees = await reponse.json();
+  const bouton = e.target;
 
-  console.log("Mise à jour", donnees);
+  const id = bouton.dataset.id;
+
+  const resultat = await fetch("/api/cartes/" + id, {
+    method: "DELETE",
+  });
+
+  const json = await resultat.json();
+
+  if (json.succes) {
+    document.getElementById("carte-" + id).remove();
+  }
 }

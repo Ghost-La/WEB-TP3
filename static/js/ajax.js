@@ -233,16 +233,16 @@ function gererDefilement() {
 // ---------- Initialisation ----------
 function initialisation() {
     // === Recherche ===
-    const inputRecherche = document.getElementById("recherche-accueil");
-    if (inputRecherche) {
-        inputRecherche.addEventListener("input", faireRecherche);
+    // const inputRecherche = document.getElementById("recherche-accueil");
+    // if (inputRecherche) {
+    //     inputRecherche.addEventListener("input", faireRecherche);
 
-        inputRecherche.addEventListener("keydown", function (e) {
-            if (e.key === "Enter") {
-                sauverRecherche(inputRecherche.value.trim());
-            }
-        });
-    }
+    //     inputRecherche.addEventListener("keydown", function (e) {
+    //         if (e.key === "Enter") {
+    //             sauverRecherche(inputRecherche.value.trim());
+    //         }
+    //     });
+    // }
 
     const champCourriel = document.getElementById("courriel");
     if (champCourriel) {

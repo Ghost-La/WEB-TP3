@@ -20,7 +20,7 @@
 
     {% for carte in cartes %}
 
-    <div class="col-12 col-md-6 col-lg-4 carte-item" {% if loop.index> 6 %}
+    <div id="carte-{{ carte.id_collection }}" class="col-12 col-md-6 col-lg-4 carte-item" {% if loop.index> 6 %}
         style="display:none;"
         {% endif %}>
 
@@ -81,8 +81,10 @@
                     %}
                     <a href="{{ url_for('collection.modification', id_collection=carte.id_collection) }}"
                         class="btn btn-warning btn-sm">Modifier</a>
-                    <a href="{{ url_for('collection.supprimer', id_collection=carte.id_collection) }}"
-                        class="btn btn-danger btn-sm" onclick="return confirm('Supprimer cette carte ?');">Supprimer</a>
+                    <button type="button" class="btn btn-danger btn-sm btn-supprimer"
+                        data-id="{{ carte.id_collection }}">
+                        Supprimer
+                    </button>
                     {% endif %}
 
                     {% if "id" in session and carte.id_collectionneur != session.id and carte.statut == 1 %}
@@ -117,20 +119,16 @@
 {% endblock %}
 {% block scripts %}
 
-<script
-    src="{{ url_for(
+<script src="{{ url_for(
         'static',
         filename='js/collection.js'
-    ) }}"
-    defer>
-</script>
+    ) }}" defer>
+    </script>
 
-<script
-    src="{{ url_for(
+<script src="{{ url_for(
         'static',
         filename='js/defilement.js'
-    ) }}"
-    defer>
-</script>
+    ) }}" defer>
+    </script>
 
 {% endblock %}
