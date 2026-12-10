@@ -2,6 +2,7 @@ from datetime import datetime
 import os
 import uuid
 from werkzeug.utils import secure_filename
+from flask import current_app as app
 from flask import (
     Blueprint,
     flash,
@@ -236,6 +237,10 @@ def ajout_carte(id_carte):
                 "Carte ajoutée à votre collection.",
                 "success"
             )
+            
+            app.logger.info(
+                f"Carte {id_carte} ajoutée par utilisateur {session['id']}"
+            )
 
             return redirect(
                 url_for("collection.collection"),
@@ -308,7 +313,9 @@ def modification(id_collection):
                     cout,
                     statut
                 )
-
+            app.logger.info(
+                f"Carte {id_collection} modifiée par utilisateur {session['id']}"
+            )
             flash("Carte modifiée avec succès.", "success")
             return redirect("/collection", code=303)
 
@@ -388,7 +395,9 @@ def faire_offre(id_collection):
                     id_collectionneur=session["id"],
                     prix_offert=montant_val
                 )
-
+            app.logger.info(
+                f"Offre créée sur la carte {id_collection} par utilisateur {session['id']}"
+            )
             flash("Offre envoyee.", "success")
             return redirect(url_for("collection.collection"), code=303)
 
@@ -450,7 +459,11 @@ def accepter_offre(id_offre):
 
         bd.changer_collectionneur(conn, carte["id"], offre["id_collectionneur"])
         bd.maj_statut_offre(conn, id_offre, "acceptée")
-
+        
+    app.logger.info(
+        f"Offre {id_offre} acceptée par utilisateur {session['id']}"
+    )
+        
     flash("Offre acceptee. La carte a change de proprietaire.", "success")
     return redirect(url_for("collection.liste_offres"), code=303)
 

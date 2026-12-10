@@ -4,7 +4,7 @@ const bouton = document.getElementById("btn-offre");
 
 const erreur = document.getElementById("erreur-offre");
 
-montant.addEventListener("input",verifier);
+montant.addEventListener("blur",verifier);
 
 async function verifier()
 {

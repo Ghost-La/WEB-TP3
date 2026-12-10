@@ -12,7 +12,7 @@
 /*!40103 SET @OLD_TIME_ZONE=@@TIME_ZONE */;
 /*!40103 SET TIME_ZONE='+00:00' */;
 /*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
-/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
+/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */
 /*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
 /*M!100616 SET @OLD_NOTE_VERBOSITY=@@NOTE_VERBOSITY, NOTE_VERBOSITY=0 */;
 
@@ -41,7 +41,7 @@ CREATE TABLE `carte_pokemon` (
   `evolue_en` varchar(100) DEFAULT NULL,
   `rarete` varchar(100) DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -17228,189 +17228,161 @@ INSERT INTO `carte_pokemon` VALUES
 /*!40000 ALTER TABLE `carte_pokemon` ENABLE KEYS */;
 UNLOCK TABLES;
 
---
--- Table structure for table `elements_collection`
---
-
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
+DROP TABLE IF EXISTS `offres`;
 DROP TABLE IF EXISTS `elements_collection`;
+DROP TABLE IF EXISTS `collectionneurs`;
+
+CREATE TABLE `collectionneurs` (
+    `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `courriel` VARCHAR(150) NOT NULL,
+    `mot_de_passe` VARCHAR(255) NOT NULL,
+    `role` VARCHAR(50) NOT NULL DEFAULT 'collectionneur',
+    `credit` DECIMAL(10,0) NOT NULL DEFAULT 0,
+    `supprime` TINYINT(1) DEFAULT 0,
+
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_collectionneur_courriel` (`courriel`)
+)
+ENGINE=InnoDB
+DEFAULT CHARSET=utf8mb4
+COLLATE=utf8mb4_unicode_ci;
+
 
 CREATE TABLE `elements_collection` (
-  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+    `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `id_collectionneur` INT UNSIGNED NOT NULL,
+    `id_carte` VARCHAR(25) NOT NULL,
 
-  `id_carte` varchar(25) NOT NULL,
+    `date_ajout` DATETIME NOT NULL
+        DEFAULT CURRENT_TIMESTAMP,
 
-  `proprietaire_id` int NOT NULL,
+    `etat` ENUM(
+        'Presque neuve',
+        'Légèrement usée',
+        'Modérément usée',
+        'Très usée',
+        'Abîmée'
+    ) NOT NULL,
 
-  `date_ajout` datetime NOT NULL DEFAULT current_timestamp(),
+    `cout` DECIMAL(10,2) NOT NULL DEFAULT 0,
 
-  `etat` ENUM(
-    'Presque neuve',
-    'Légèrement usée',
-    'Modérément usée',
-    'Très usée',
-    'Abîmée'
-  ) NOT NULL,
+    `statut` TINYINT(1) NOT NULL DEFAULT 1,
 
-  `cout` decimal(10,2) NOT NULL DEFAULT 0,
+    `photo` VARCHAR(50) DEFAULT NULL,
 
-  `statut` ENUM(
-    'Disponible',
-    'Recherchée'
-  ) NOT NULL DEFAULT 'Disponible',
-
-  `photo` varchar(50) DEFAULT NULL,
-
-  PRIMARY KEY (`id`),
-
-  KEY `fk_carte_id` (`id_carte`),
-  KEY `fk_proprietaire` (`proprietaire_id`),
-
-  CONSTRAINT `fk_carte_id`
-    FOREIGN KEY (`id_carte`)
-    REFERENCES `carte_pokemon` (`id`)
-    ON DELETE CASCADE,
-
-  CONSTRAINT `fk_proprietaire`
-    FOREIGN KEY (`proprietaire_id`)
-    REFERENCES `utilisateurs` (`id`)
-    ON DELETE CASCADE
-
-) ENGINE=InnoDB
-DEFAULT CHARSET=utf8mb4
-COLLATE=utf8mb4_uca1400_ai_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `elements_collection`
---
-
-LOCK TABLES `elements_collection` WRITE;
-/*!40000 ALTER TABLE `elements_collection` DISABLE KEYS */;
-/*!40000 ALTER TABLE `elements_collection` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Dumping routines for database 'pokemon'
---
-/*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
-
-/*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
-/*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
-/*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
-/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
-/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
-/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
-/*M!100616 SET NOTE_VERBOSITY=@OLD_NOTE_VERBOSITY */;
-
--- Dump completed on 2026-09-09 21:28:34
-
-
-CREATE TABLE `offres` (
-
-    `id` int NOT NULL AUTO_INCREMENT,
-
-    `carte_id` int(10) unsigned NOT NULL,
-
-    `acheteur_id` int NOT NULL,
-
-    `montant` decimal(10,2) NOT NULL,
-
-    `date_offre` datetime NOT NULL DEFAULT current_timestamp(),
-
-    `statut` ENUM(
-        'en_attente',
-        'acceptee',
-        'refusee'
-    ) NOT NULL DEFAULT 'en_attente',
+    `supprime` TINYINT(1) DEFAULT 0,
 
     PRIMARY KEY (`id`),
 
-    KEY `fk_offre_carte` (`carte_id`),
-    KEY `fk_offre_acheteur` (`acheteur_id`),
+    KEY `fk_elements_carte` (`id_carte`),
+    KEY `fk_elements_collectionneur` (`id_collectionneur`),
 
-    CONSTRAINT `fk_offre_carte`
-        FOREIGN KEY (`carte_id`)
+    CONSTRAINT `fk_elements_carte`
+        FOREIGN KEY (`id_carte`)
+        REFERENCES `carte_pokemon` (`id`)
+        ON DELETE CASCADE,
+
+    CONSTRAINT `fk_elements_collectionneur`
+        FOREIGN KEY (`id_collectionneur`)
+        REFERENCES `collectionneurs` (`id`)
+        ON DELETE CASCADE
+)
+ENGINE=InnoDB
+DEFAULT CHARSET=utf8mb4
+COLLATE=utf8mb4_unicode_ci;
+
+
+CREATE TABLE `offres` (
+    `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+
+    `id_elem_collection`
+        INT UNSIGNED NOT NULL,
+
+    `id_collectionneur`
+        INT UNSIGNED NOT NULL,
+
+    `prix_offert`
+        DECIMAL(10,0) NOT NULL,
+
+    `date`
+        DATETIME NOT NULL
+        DEFAULT CURRENT_TIMESTAMP,
+
+    `statut`
+        ENUM(
+            'en attente',
+            'acceptée',
+            'refusée'
+        )
+        NOT NULL
+        DEFAULT 'en attente',
+
+    PRIMARY KEY (`id`),
+
+    UNIQUE KEY `uk_offres_composite`
+    (
+        `id_elem_collection`,
+        `id_collectionneur`,
+        `date`
+    ),
+
+    CONSTRAINT `fk_offres_element`
+        FOREIGN KEY (`id_elem_collection`)
         REFERENCES `elements_collection` (`id`)
         ON DELETE CASCADE,
 
-    CONSTRAINT `fk_offre_acheteur`
-        FOREIGN KEY (`acheteur_id`)
-        REFERENCES `utilisateurs` (`id`)
-        ON DELETE CASCADE
-
-) ENGINE=InnoDB
-DEFAULT CHARSET=utf8mb4
-COLLATE=utf8mb4_uca1400_ai_ci;
-
-DROP TABLE IF EXISTS `proprietaire`;
-
-CREATE TABLE `collectionneurs` (
-  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `courriel` VARCHAR(150) NOT NULL,
-  `mot_de_passe` VARCHAR(255) NOT NULL,
-  `role` VARCHAR(50) NOT NULL DEFAULT 'collectionneur',
-  `credit` DECIMAL(10,0) NOT NULL DEFAULT 0,
-  PRIMARY KEY (`id`),
-  CONSTRAINT `uk_collectionneur_courriel` UNIQUE (`courriel`)
-); ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci
-
--- vider le contenu de elements_collection avant d'ajouter la contrainte de clé étrangère.
-DELETE FROM `elements_collection`;
-
-
-ALTER TABLE `elements_collection`
-  ADD COLUMN `id_collectionneur` INT(10) UNSIGNED NOT NULL AFTER `id`,
-  ADD CONSTRAINT `fk_elements_collectionneur` 
-    FOREIGN KEY (`id_collectionneur`) REFERENCES `collectionneurs` (`id`)
-
-CREATE TABLE `offres` (
-  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `id_elem_collection` INT(10) UNSIGNED NOT NULL,
-  `id_collectionneur` INT UNSIGNED NOT NULL,
-  `prix_offert` DECIMAL(10,0) NOT NULL,
-  `date` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP(),
-  `statut` ENUM('en attente', 'acceptée', 'refusée') NOT NULL DEFAULT 'en attente',
-  PRIMARY KEY (`id`),
-  CONSTRAINT `uk_offres_composite` UNIQUE (`id_elem_collection`, `id_collectionneur`, `date`),
-  CONSTRAINT `fk_offres_element` FOREIGN KEY (`id_elem_collection`) REFERENCES `elements_collection` (`id`) ON DELETE CASCADE,
-  CONSTRAINT `fk_offres_collectionneur` FOREIGN KEY (`id_collectionneur`) REFERENCES `collectionneurs` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
-
-CREATE TABLE IF NOT EXISTS `signalements` (
-    `id` INT AUTO_INCREMENT,
-    `id_collectionneur` INT UNSIGNED NOT NULL,
-    `categorie` VARCHAR(150) NOT NULL,
-    `description` TEXT NOT NULL,
-    `date_signalement` DATETIME DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (`id`),
-    CONSTRAINT `fk_signalements_collectionneur` 
-        FOREIGN KEY (`id_collectionneur`) 
-        REFERENCES `collectionneurs` (`id`) 
+    CONSTRAINT `fk_offres_collectionneur`
+        FOREIGN KEY (`id_collectionneur`)
+        REFERENCES `collectionneurs` (`id`)
         ON DELETE CASCADE
 )
+ENGINE=InnoDB
+DEFAULT CHARSET=utf8mb4
+COLLATE=utf8mb4_unicode_ci;
 
 
-INSERT INTO collectionneurs (
+CREATE TABLE IF NOT EXISTS `signalements`
+(
+    `id` INT AUTO_INCREMENT,
+
+    `id_collectionneur`
+        INT UNSIGNED NOT NULL,
+
+    `categorie`
+        VARCHAR(150) NOT NULL,
+
+    `description`
+        TEXT NOT NULL,
+
+    `date_signalement`
+        DATETIME
+        DEFAULT CURRENT_TIMESTAMP,
+
+    PRIMARY KEY (`id`),
+
+    CONSTRAINT
+        `fk_signalements_collectionneur`
+    FOREIGN KEY
+        (`id_collectionneur`)
+    REFERENCES
+        `collectionneurs` (`id`)
+    ON DELETE CASCADE
+)
+ENGINE=InnoDB
+DEFAULT CHARSET=utf8mb4
+COLLATE=utf8mb4_unicode_ci;
+
+
+INSERT INTO collectionneurs
+(
+    id,
     courriel,
     mot_de_passe,
     role,
     credit
 )
-VALUES (
-    'jean.dupont@example.com',
-    '$2y$10$abcdefghijk1234567890mnopqrstuvwxyzaBCDEFGHIJKLMNOPQRS',
-    'collectionneur',
-    0
-);
-
--- Supprimer l’ancien s’il existe
-DELETE FROM collectionneurs WHERE courriel = 'jean.dupont@example.com';
-
--- Insérer le compte admin avec le bon hash
-INSERT INTO collectionneurs (id, courriel, mot_de_passe, role, credit)
-VALUES (
+VALUES
+(
     1,
     'admin@garneau.ca',
     'e6065d6c3350792f283cdb5aa772a13c9393a453b06c96b24da38661a8baeeeb38b123647d7fd1e9873b1d6fe30a75451f83deebf5de17c0c52cc87485a66766',
@@ -17418,305 +17390,9 @@ VALUES (
     0
 );
 
-select courriel, mot_de_passe
-from collectionneurs
- 
 
+SELECT
+    courriel,
+    mot_de_passe
+FROM collectionneurs;
 
--- /////////////////////////////////////////////////// REVISION ///////////////////////////////////////////////////////////////////////////
-
--- 1. Appel AJAX le plus simple (GET)HTML -------------------------------------------------------------------------
-
-<button id="btn">Charger un message</button>
-<p id="resultat"></p>
-
-<script>
-document.getElementById("btn").addEventListener("click", function () {
-    fetch("/api/message")
-        .then(function (reponse) {
-            return reponse.json();   // on transforme la réponse en objet JS
-        })
-        .then(function (data) {
-            document.getElementById("resultat").textContent = data.message;
-        })
-        .catch(function (erreur) {
-            console.error("Erreur :", erreur);
-        });
-});
-</script>
-
--- Côté serveur (Flask) : PYTHON
-
-@bp_api.route("/message")
-def message():
-    return jsonify({"message": "Bonjour depuis le serveur !"})
-
--- 2. Recherche avec suggestions (après 2 caractères) ----------------------------------------------------------------------------------
--- C’est exactement le pattern de la barre de recherche du TP. HTML
-
-<input type="text" id="recherche" placeholder="Tape au moins 2 lettres..." autocomplete="off">
-<div id="suggestions" class="list-group" style="display:none;"></div>
-
-<script>
-const input = document.getElementById("recherche");
-const boite = document.getElementById("suggestions");
-let timer = null;
-
-input.addEventListener("input", function () {
-    clearTimeout(timer);                     // on annule le timer précédent
-    const texte = input.value.trim();
-
-    if (texte.length < 2) {
-        boite.style.display = "none";
-        boite.innerHTML = "";
-        return;
-    }
-
-    // On attend 300 ms avant d’envoyer la requête (évite de spammer)
-    timer = setTimeout(function () {
-        fetch("/api/suggestions?q=" + encodeURIComponent(texte))
-            .then(r => r.json())
-            .then(function (liste) {
-                boite.innerHTML = "";
-
-                if (liste.length === 0) {
-                    boite.style.display = "none";
-                    return;
-                }
-
-                liste.forEach(function (nom) {
-                    const bouton = document.createElement("button");
-                    bouton.type = "button";
-                    bouton.className = "list-group-item list-group-item-action";
-                    bouton.textContent = nom;
-
-                    bouton.addEventListener("click", function () {
-                        input.value = nom;
-                        boite.style.display = "none";
-                    });
-
-                    boite.appendChild(bouton);
-                });
-
-                boite.style.display = "block";
-            });
-    }, 300);
-});
-</script>
-
--- Serveur :Python
-
-@bp_api.route("/suggestions")
-def suggestions():
-    q = request.args.get("q", "").strip()
-    if len(q) < 2:
-        return jsonify([])
-    # ... recherche dans la BD
-    return jsonify(["Pikachu", "Pichu", "Raichu"])
-    
--- 3. Validation d’un champ quand on le quitte (blur) ---------------------------------------------------------------------------------------
---   Pattern exact de la validation du courriel. HTML
-
-<input type="email" id="courriel" class="form-control">
-<div id="msg" class="invalid-feedback"></div>
-<button id="btn-submit" type="submit">Envoyer</button>
-
-<script>
-const champ = document.getElementById("courriel");
-const msg   = document.getElementById("msg");
-const btn   = document.getElementById("btn-submit");
-
-champ.addEventListener("blur", function () {
-    const valeur = champ.value.trim();
-    if (valeur === "") return;
-
-    fetch("/api/verifier-courriel?courriel=" + encodeURIComponent(valeur))
-        .then(r => r.json())
-        .then(function (data) {
-            if (data.existe) {
-                champ.classList.add("is-invalid");
-                msg.textContent = "Ce courriel existe déjà";
-                msg.style.display = "block";
-                btn.disabled = true;
-            } else {
-                champ.classList.remove("is-invalid");
-                champ.classList.add("is-valid");
-                msg.textContent = "";
-                btn.disabled = false;
-            }
-        });
-});
-
--- Revalider pendant qu’on tape si le champ était invalide
-champ.addEventListener("input", function () {
-    if (champ.classList.contains("is-invalid")) {
-        -- on peut rappeler la même logique ou juste enlever l’erreur
-        champ.classList.remove("is-invalid");
-        btn.disabled = false;
-    }
-});
-</script>
-
--- 4. Suppression sans recharger la page (DELETE) HTML --------------------------------------------------------------------------------------
-
-<table>
-    <tr id="ligne-42">
-        <td>Utilisateur 42</td>
-        <td>
-            <button onclick="supprimer(42)">Supprimer</button>
-        </td>
-    </tr>
-</table>
-
-<script>
-function supprimer(id) {
-    if (!confirm("Confirmer la suppression ?")) return;
-
-    fetch("/api/utilisateurs/" + id, {
-        method: "DELETE"
-    })
-    .then(function (reponse) {
-        if (!reponse.ok) throw new Error("Erreur " + reponse.status);
-        return reponse.json();
-    })
-    .then(function () {
-        // On fait disparaître la ligne
-        const ligne = document.getElementById("ligne-" + id);
-        ligne.style.opacity = "0";
-        setTimeout(function () {
-            ligne.remove();
-        }, 300);
-    })
-    .catch(function (err) {
-        alert("Erreur : " + err.message);
-    });
-}
-</script>
-
--- Serveur :Python
-
-@bp_api.route("/utilisateurs/<int:id>", methods=["DELETE"])
-def supprimer_user(id):
-    # soft delete...
-    return jsonify({"succes": True})
-    
--- 5. Polling (rafraîchir toutes les X secondes) HTML -------------------------------------------------------------------------------------
-
-<div id="liste"></div>
-<script>
-function chargerCartes() {
-    fetch("/api/cartes?limit=6")
-        .then(r => r.json())
-        .then(function (data) {
-            const liste = document.getElementById("liste");
-            liste.innerHTML = "";
-
-            data.cartes.forEach(function (c) {
-                liste.innerHTML += `<p>${c.nom} - ${c.cout} $</p>`;
-            });
-        });
-}
-
--- Première charge
-chargerCartes();
-
--- Ensuite toutes les 5 secondes
-setInterval(chargerCartes, 5000);
-</script>
-
--- 6. Infinite scroll (charger plus en descendant) HTML ----------------------------------------------------------------------------------------
-
-<div id="conteneur"></div>
-<div id="loader" style="display:none;">Chargement...</div>
-
-<script>
-let offset = 0;
-let enCours = false;
-let fini = false;
-
-function chargerPlus() {
-    if (enCours || fini) return;
-    enCours = true;
-    document.getElementById("loader").style.display = "block";
-
-    fetch("/api/cartes?offset=" + offset + "&limit=3")
-        .then(r => r.json())
-        .then(function (data) {
-            data.cartes.forEach(function (c) {
-                document.getElementById("conteneur").innerHTML +=
-                    `<div class="carte">${c.nom}</div>`;
-            });
-
-            offset += data.cartes.length;
-            fini = !data.has_more;   -- plus de cartes ?
-            enCours = false;
-            document.getElementById("loader").style.display = "none";
-        });
-}
-
--- Première charge (6 cartes)
-chargerPlus();
-
--- Quand on arrive en bas de la page
-window.addEventListener("scroll", function () {
-    if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 300) {
-        chargerPlus();
-    }
-});
-</script>
-
--- 7. LocalStorage (se souvenir des recherches) JavaScript ---------------------------------------------------------------------------------
---    Sauvegarder
-function sauverRecherche(terme) {
-    let liste = JSON.parse(localStorage.getItem("recherches")) || [];
-    // enlever les doublons
-    liste = liste.filter(r => r.toLowerCase() !== terme.toLowerCase());
-    liste.unshift(terme);          // mettre en premier
-    liste = liste.slice(0, 5);     // garder max 5
-    localStorage.setItem("recherches", JSON.stringify(liste));
-}
-
-// Lire
-function getRecherches() {
-    return JSON.parse(localStorage.getItem("recherches")) || [];
-}
-
--- // Exemple d’utilisation
-sauverRecherche("Pikachu");
-console.log(getRecherches());   
--- // ["Pikachu", ...]
-
--- 8. Version complète très courte (tout-en-un) -----------------------------------------------------------------------------------------------
--- Voici un mini-exemple qui combine plusieurs notions (utile pour réviser) : HTML
-
-<input id="q" placeholder="Recherche...">
-<button id="btn-suppr">Supprimer #5</button>
-<div id="out"></div>
-
-<script>
--- // 1. Suggestions
-document.getElementById("q").addEventListener("input", function () {
-    const t = this.value.trim();
-    if (t.length < 2) return;
-
-    fetch("/api/suggestions?q=" + encodeURIComponent(t))
-        .then(r => r.json())
-        .then(data => {
-            document.getElementById("out").textContent = data.join(", ");
-        });
-});
-
--- // 2. Suppression
-document.getElementById("btn-suppr").addEventListener("click", function () {
-    fetch("/api/items/5", { method: "DELETE" })
-        .then(r => r.json())
-        .then(data => alert(data.message));
-});
-
--- // 3. Polling
-setInterval(function () {
-    fetch("/api/heure")
-        .then(r => r.json())
-        .then(data => console.log("Heure serveur :", data.heure));
-}, 5000);
-</script>

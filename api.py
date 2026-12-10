@@ -17,6 +17,7 @@ import re
 from werkzeug.exceptions import HTTPException
 from flask import jsonify
 from auth import administrateur
+from flask import current_app as app
 
 
 bp_api = Blueprint("api", __name__, url_prefix="/api")
@@ -109,6 +110,10 @@ def supprimer_carte_api(id_collection):
             return jsonify({"erreur": "Action interdite"}), 403
 
         bd.soft_delete_carte(conn, id_collection)
+        
+        app.logger.warning(
+             f"Carte {id_collection} supprimée par utilisateur {session['id']}"
+        )
 
     return jsonify({"succes": True})
 
