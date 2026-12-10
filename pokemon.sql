@@ -12,7 +12,7 @@
 /*!40103 SET @OLD_TIME_ZONE=@@TIME_ZONE */;
 /*!40103 SET TIME_ZONE='+00:00' */;
 /*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
-/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
+/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */
 /*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
 /*M!100616 SET @OLD_NOTE_VERBOSITY=@@NOTE_VERBOSITY, NOTE_VERBOSITY=0 */;
 
@@ -17228,189 +17228,161 @@ INSERT INTO `carte_pokemon` VALUES
 /*!40000 ALTER TABLE `carte_pokemon` ENABLE KEYS */;
 UNLOCK TABLES;
 
---
--- Table structure for table `elements_collection`
---
-
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8mb4 */;
+DROP TABLE IF EXISTS `offres`;
 DROP TABLE IF EXISTS `elements_collection`;
+DROP TABLE IF EXISTS `collectionneurs`;
+
+CREATE TABLE `collectionneurs` (
+    `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `courriel` VARCHAR(150) NOT NULL,
+    `mot_de_passe` VARCHAR(255) NOT NULL,
+    `role` VARCHAR(50) NOT NULL DEFAULT 'collectionneur',
+    `credit` DECIMAL(10,0) NOT NULL DEFAULT 0,
+    `supprime` TINYINT(1) DEFAULT 0,
+
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_collectionneur_courriel` (`courriel`)
+)
+ENGINE=InnoDB
+DEFAULT CHARSET=utf8mb4
+COLLATE=utf8mb4_unicode_ci;
+
 
 CREATE TABLE `elements_collection` (
-  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+    `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `id_collectionneur` INT UNSIGNED NOT NULL,
+    `id_carte` VARCHAR(25) NOT NULL,
 
-  `id_carte` varchar(25) NOT NULL,
+    `date_ajout` DATETIME NOT NULL
+        DEFAULT CURRENT_TIMESTAMP,
 
-  `proprietaire_id` int NOT NULL,
+    `etat` ENUM(
+        'Presque neuve',
+        'Légèrement usée',
+        'Modérément usée',
+        'Très usée',
+        'Abîmée'
+    ) NOT NULL,
 
-  `date_ajout` datetime NOT NULL DEFAULT current_timestamp(),
+    `cout` DECIMAL(10,2) NOT NULL DEFAULT 0,
 
-  `etat` ENUM(
-    'Presque neuve',
-    'Légèrement usée',
-    'Modérément usée',
-    'Très usée',
-    'Abîmée'
-  ) NOT NULL,
+    `statut` TINYINT(1) NOT NULL DEFAULT 1,
 
-  `cout` decimal(10,2) NOT NULL DEFAULT 0,
+    `photo` VARCHAR(50) DEFAULT NULL,
 
-  `statut` ENUM(
-    'Disponible',
-    'Recherchée'
-  ) NOT NULL DEFAULT 'Disponible',
-
-  `photo` varchar(50) DEFAULT NULL,
-
-  PRIMARY KEY (`id`),
-
-  KEY `fk_carte_id` (`id_carte`),
-  KEY `fk_proprietaire` (`proprietaire_id`),
-
-  CONSTRAINT `fk_carte_id`
-    FOREIGN KEY (`id_carte`)
-    REFERENCES `carte_pokemon` (`id`)
-    ON DELETE CASCADE,
-
-  CONSTRAINT `fk_proprietaire`
-    FOREIGN KEY (`proprietaire_id`)
-    REFERENCES `utilisateurs` (`id`)
-    ON DELETE CASCADE
-
-) ENGINE=InnoDB
-DEFAULT CHARSET=utf8mb4
-COLLATE=utf8mb4_uca1400_ai_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `elements_collection`
---
-
-LOCK TABLES `elements_collection` WRITE;
-/*!40000 ALTER TABLE `elements_collection` DISABLE KEYS */;
-/*!40000 ALTER TABLE `elements_collection` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Dumping routines for database 'pokemon'
---
-/*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
-
-/*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
-/*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
-/*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
-/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
-/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
-/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
-/*M!100616 SET NOTE_VERBOSITY=@OLD_NOTE_VERBOSITY */;
-
--- Dump completed on 2026-09-09 21:28:34
-
-
-CREATE TABLE `offres` (
-
-    `id` int NOT NULL AUTO_INCREMENT,
-
-    `carte_id` int(10) unsigned NOT NULL,
-
-    `acheteur_id` int NOT NULL,
-
-    `montant` decimal(10,2) NOT NULL,
-
-    `date_offre` datetime NOT NULL DEFAULT current_timestamp(),
-
-    `statut` ENUM(
-        'en_attente',
-        'acceptee',
-        'refusee'
-    ) NOT NULL DEFAULT 'en_attente',
+    `supprime` TINYINT(1) DEFAULT 0,
 
     PRIMARY KEY (`id`),
 
-    KEY `fk_offre_carte` (`carte_id`),
-    KEY `fk_offre_acheteur` (`acheteur_id`),
+    KEY `fk_elements_carte` (`id_carte`),
+    KEY `fk_elements_collectionneur` (`id_collectionneur`),
 
-    CONSTRAINT `fk_offre_carte`
-        FOREIGN KEY (`carte_id`)
+    CONSTRAINT `fk_elements_carte`
+        FOREIGN KEY (`id_carte`)
+        REFERENCES `carte_pokemon` (`id`)
+        ON DELETE CASCADE,
+
+    CONSTRAINT `fk_elements_collectionneur`
+        FOREIGN KEY (`id_collectionneur`)
+        REFERENCES `collectionneurs` (`id`)
+        ON DELETE CASCADE
+)
+ENGINE=InnoDB
+DEFAULT CHARSET=utf8mb4
+COLLATE=utf8mb4_unicode_ci;
+
+
+CREATE TABLE `offres` (
+    `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+
+    `id_elem_collection`
+        INT UNSIGNED NOT NULL,
+
+    `id_collectionneur`
+        INT UNSIGNED NOT NULL,
+
+    `prix_offert`
+        DECIMAL(10,0) NOT NULL,
+
+    `date`
+        DATETIME NOT NULL
+        DEFAULT CURRENT_TIMESTAMP,
+
+    `statut`
+        ENUM(
+            'en attente',
+            'acceptée',
+            'refusée'
+        )
+        NOT NULL
+        DEFAULT 'en attente',
+
+    PRIMARY KEY (`id`),
+
+    UNIQUE KEY `uk_offres_composite`
+    (
+        `id_elem_collection`,
+        `id_collectionneur`,
+        `date`
+    ),
+
+    CONSTRAINT `fk_offres_element`
+        FOREIGN KEY (`id_elem_collection`)
         REFERENCES `elements_collection` (`id`)
         ON DELETE CASCADE,
 
-    CONSTRAINT `fk_offre_acheteur`
-        FOREIGN KEY (`acheteur_id`)
-        REFERENCES `utilisateurs` (`id`)
-        ON DELETE CASCADE
-
-) ENGINE=InnoDB
-DEFAULT CHARSET=utf8mb4
-COLLATE=utf8mb4_uca1400_ai_ci;
-
-DROP TABLE IF EXISTS `proprietaire`;
-
-CREATE TABLE `collectionneurs` (
-  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `courriel` VARCHAR(150) NOT NULL,
-  `mot_de_passe` VARCHAR(255) NOT NULL,
-  `role` VARCHAR(50) NOT NULL DEFAULT 'collectionneur',
-  `credit` DECIMAL(10,0) NOT NULL DEFAULT 0,
-  PRIMARY KEY (`id`),
-  CONSTRAINT `uk_collectionneur_courriel` UNIQUE (`courriel`)
-); ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci
-
--- vider le contenu de elements_collection avant d'ajouter la contrainte de clé étrangère.
-DELETE FROM `elements_collection`;
-
-
-ALTER TABLE `elements_collection`
-  ADD COLUMN `id_collectionneur` INT(10) UNSIGNED NOT NULL AFTER `id`,
-  ADD CONSTRAINT `fk_elements_collectionneur` 
-    FOREIGN KEY (`id_collectionneur`) REFERENCES `collectionneurs` (`id`);
-
-CREATE TABLE `offres` (
-  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `id_elem_collection` INT(10) UNSIGNED NOT NULL,
-  `id_collectionneur` INT UNSIGNED NOT NULL,
-  `prix_offert` DECIMAL(10,0) NOT NULL,
-  `date` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP(),
-  `statut` ENUM('en attente', 'acceptée', 'refusée') NOT NULL DEFAULT 'en attente',
-  PRIMARY KEY (`id`),
-  CONSTRAINT `uk_offres_composite` UNIQUE (`id_elem_collection`, `id_collectionneur`, `date`),
-  CONSTRAINT `fk_offres_element` FOREIGN KEY (`id_elem_collection`) REFERENCES `elements_collection` (`id`) ON DELETE CASCADE,
-  CONSTRAINT `fk_offres_collectionneur` FOREIGN KEY (`id_collectionneur`) REFERENCES `collectionneurs` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE IF NOT EXISTS `signalements` (
-    `id` INT AUTO_INCREMENT,
-    `id_collectionneur` INT UNSIGNED NOT NULL,
-    `categorie` VARCHAR(150) NOT NULL,
-    `description` TEXT NOT NULL,
-    `date_signalement` DATETIME DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (`id`),
-    CONSTRAINT `fk_signalements_collectionneur` 
-        FOREIGN KEY (`id_collectionneur`) 
-        REFERENCES `collectionneurs` (`id`) 
+    CONSTRAINT `fk_offres_collectionneur`
+        FOREIGN KEY (`id_collectionneur`)
+        REFERENCES `collectionneurs` (`id`)
         ON DELETE CASCADE
 )
+ENGINE=InnoDB
+DEFAULT CHARSET=utf8mb4
+COLLATE=utf8mb4_unicode_ci;
 
 
-INSERT INTO collectionneurs (
+CREATE TABLE IF NOT EXISTS `signalements`
+(
+    `id` INT AUTO_INCREMENT,
+
+    `id_collectionneur`
+        INT UNSIGNED NOT NULL,
+
+    `categorie`
+        VARCHAR(150) NOT NULL,
+
+    `description`
+        TEXT NOT NULL,
+
+    `date_signalement`
+        DATETIME
+        DEFAULT CURRENT_TIMESTAMP,
+
+    PRIMARY KEY (`id`),
+
+    CONSTRAINT
+        `fk_signalements_collectionneur`
+    FOREIGN KEY
+        (`id_collectionneur`)
+    REFERENCES
+        `collectionneurs` (`id`)
+    ON DELETE CASCADE
+)
+ENGINE=InnoDB
+DEFAULT CHARSET=utf8mb4
+COLLATE=utf8mb4_unicode_ci;
+
+
+INSERT INTO collectionneurs
+(
+    id,
     courriel,
     mot_de_passe,
     role,
     credit
 )
-VALUES (
-    'jean.dupont@example.com',
-    '$2y$10$abcdefghijk1234567890mnopqrstuvwxyzaBCDEFGHIJKLMNOPQRS',
-    'collectionneur',
-    0
-);
-
--- Supprimer l’ancien s’il existe
-DELETE FROM collectionneurs WHERE courriel = 'jean.dupont@example.com';
-
--- Insérer le compte admin avec le bon hash
-INSERT INTO collectionneurs (id, courriel, mot_de_passe, role, credit)
-VALUES (
+VALUES
+(
     1,
     'admin@garneau.ca',
     'e6065d6c3350792f283cdb5aa772a13c9393a453b06c96b24da38661a8baeeeb38b123647d7fd1e9873b1d6fe30a75451f83deebf5de17c0c52cc87485a66766',
@@ -17418,7 +17390,9 @@ VALUES (
     0
 );
 
-select courriel, mot_de_passe
-from collectionneurs
- 
+
+SELECT
+    courriel,
+    mot_de_passe
+FROM collectionneurs;
 

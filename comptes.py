@@ -1,7 +1,7 @@
 """ Gestion des comptes utilisateurs """
 import hashlib
 import re
-
+from flask import current_app as app
 from flask import (
     abort,
     Blueprint,
@@ -87,8 +87,12 @@ def connexion():
                 session["id"] = utilisateur["id"]
                 session["courriel"] = utilisateur["courriel"]
                 session["role"] = utilisateur["role"]
+                app.logger.info(
+                    f"Connexion de {courriel}"
+                ) 
+                
                 session.permanent = True
-
+                
                 flash("Connexion reussie.", "success")
                 return redirect("/")
 
@@ -105,6 +109,10 @@ def connexion():
 def deconnexion():
     """Deconnecte l'utilisateur"""
     session.clear()
+    app.logger.info(
+    f"Déconnexion de {session.get('courriel')}"
+    )
+    
     flash("Vous etes deconnecte.", "success")
     return redirect("/")
 

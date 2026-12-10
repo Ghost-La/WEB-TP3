@@ -35,7 +35,10 @@ def index():
             cartes = bd.get_cartes_collection(conn, statut = 1)
         else:
             cartes = bd.get_cartes_collection(conn)
-
+        app.logger.info(
+            f"Affichage de la page d'accueil par utilisateur {session.get('id')}"
+        )
+        
     return render_template(
         "index.jinja",
         cartes=cartes,
