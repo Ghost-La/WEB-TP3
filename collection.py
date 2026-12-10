@@ -422,7 +422,6 @@ def accepter_offre(id_offre):
         if offre is None:
             abort(404)
 
-  
         if offre["statut"] != "en attente":
             flash("Cette offre n'est plus en attente.", "danger")
             return redirect(url_for("collection.liste_offres"))
@@ -483,5 +482,4 @@ def refuser_offre(id_offre):
 
     flash("Offre refusee.", "success")
     return redirect(url_for("collection.liste_offres"), code=303)
-
 

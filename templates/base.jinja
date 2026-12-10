@@ -14,7 +14,7 @@
 </head>
 
 
-<body class="bg-light">
+<body class="bg-light" data-recherche="{{ request.args.get('q', '') }}" data-filtre="{{ filtre or '' }}">
 
     <header class="entete-site">
 
